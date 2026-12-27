@@ -1,14 +1,17 @@
 import os
+from pathlib import Path
 from typing import Literal
+
 import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 load_dotenv()
 
-app = FastAPI(title="NOVA AI API", version="0.1.0")
+app = FastAPI(title="NOVA AI API", version="0.1.1")
 origins = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "http://127.0.0.1:8080").split(",") if x.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -34,7 +37,7 @@ class ChatResponse(BaseModel):
 async def health():
     enabled = os.getenv("LLM_ENABLED", "false").lower() == "true"
     configured = bool(os.getenv("LLM_BASE_URL") and os.getenv("LLM_API_KEY") and os.getenv("LLM_MODEL"))
-    return {"status": "ok", "llm_enabled": enabled and configured, "version": "0.1.0"}
+    return {"status": "ok", "llm_enabled": enabled and configured, "version": "0.1.1"}
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(req: ChatRequest):
@@ -64,3 +67,7 @@ async def chat(req: ChatRequest):
             return ChatResponse(reply=reply, mode="provider")
     except (httpx.HTTPError, KeyError, IndexError, ValueError):
         raise HTTPException(status_code=502, detail="Não foi possível obter resposta do provedor configurado.")
+
+# Serve the PWA and API from the same origin, so the browser needs no hardcoded server URL.
+frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
+app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
