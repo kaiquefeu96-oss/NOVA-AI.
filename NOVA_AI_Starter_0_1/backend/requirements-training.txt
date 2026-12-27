@@ -1,0 +1,3 @@
+# Dependências opcionais para treinar o NOVA Core.
+# Não instalar no serviço web do Render; usar Colab ou ambiente de treinamento.
+torch>=2.2,<3
