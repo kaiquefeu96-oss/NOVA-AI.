@@ -1,5 +1,8 @@
-// Configure this to the deployed HTTPS backend URL before publishing.
-const API_BASE = "http://127.0.0.1:8000";
+// In local development (frontend on :8080), use the local API on :8000.
+// In production, the PWA and API share one HTTPS origin.
+const API_BASE = (["127.0.0.1", "localhost"].includes(location.hostname) && location.port === "8080")
+  ? "http://127.0.0.1:8000"
+  : "";
 const STORAGE_KEY = "nova_ai_chat_v1";
 const form = document.getElementById("chatForm"), input = document.getElementById("messageInput"), messagesEl = document.getElementById("messages"), welcome = document.getElementById("welcome"), sendBtn = document.getElementById("sendBtn"), connectionLabel = document.getElementById("connectionLabel");
 let history=[];
